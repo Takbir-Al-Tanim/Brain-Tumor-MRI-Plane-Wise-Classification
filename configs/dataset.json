@@ -1,0 +1,18 @@
+{
+  "splits": [
+    "Train",
+    "Validation",
+    "Testing"
+  ],
+  "planes": [
+    "Axial",
+    "Coronal",
+    "Sagittal"
+  ],
+  "classes": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ]
+}
