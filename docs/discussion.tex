@@ -1,0 +1,215 @@
+\chapter{Discussion}\label{chapter-7-discussion}
+
+\section{Overview}\label{overview-2}
+
+This chapter discusses the main findings obtained from the experimental results presented in Chapter 6. The discussion focuses on the effect of anatomical MRI orientation, the differences between axial, coronal, and sagittal planes, and the influence of deep-learning architecture on classification performance. The findings are interpreted in relation to the concepts and previous studies already discussed in Chapter 2. The experimental results showed that classification performance was not the same across all three MRI planes. The sagittal plane generally produced the strongest results, while the axial and coronal planes showed different performance patterns depending on the model and evaluation metric. This indicates that anatomical orientation can influence the visual information available to a deep-learning model. The results also showed clear differences among the seven evaluated architectures. ViT achieved the highest accuracy in all three planes, while ResNet50 showed the strongest overall performance among the CNN models. Other CNN architectures, including InceptionV3, MobileNetV3, VGG16, DenseNet121, and EfficientNetB3, also achieved useful results but showed greater variation across the three planes. The ROC-AUC, confusion matrix, representative prediction, and explainability analyses provided additional support for these observations. Overall, the findings suggest that both MRI orientation and model architecture should be considered when developing an automated brain tumor classification system.
+
+\section{Effect of Anatomical MRI Orientation}\label{effect-of-anatomical-mri-orientation}
+
+One of the main objectives of this study was to investigate whether MRI orientation affects brain tumor classification. The results showed that the same model could produce different levels of performance when evaluated on axial, coronal, and sagittal images. This supports the idea discussed in the earlier chapters that different anatomical views contain different structural information. The axial plane provides a horizontal view of the brain and allows many internal brain structures to be observed at the same time. Most models achieved relatively balanced results in this plane. For example, ViT obtained an accuracy of 93.90\%, while ResNet50 achieved 92.43\%. The performance of the remaining models ranged from 85.88\% to 89.83\%. These results show that axial images contained useful information for distinguishing the four classes, although model performance still varied considerably.
+
+\vspace{5mm}
+
+The coronal plane produced a different pattern. ViT achieved a high accuracy of 95.72\%, but several CNN models showed lower precision and F1-score despite maintaining high recall and specificity. This indicates that the coronal images were not equally easy for all architectures to classify. The class distribution also affected the class-level results, especially because the No Tumor class had very limited representation in the coronal test set. The sagittal plane produced the strongest overall accuracy values for most of the evaluated models. ViT achieved 96.91\% accuracy, ResNet50 reached 95.10\%, and both MobileNetV3 and InceptionV3 achieved 93.56\%. These findings suggest that, under the dataset and experimental setup used in this study, sagittal images provided highly useful information for classification.
+
+However, the stronger sagittal results should not be interpreted as evidence that sagittal MRI is always the best orientation for brain tumor classification. The observed performance is specific to the current dataset, preprocessing procedure, train-validation-test split, and evaluated models. Differences in class distribution and image characteristics may also contribute to the results. Overall, the plane-wise comparison demonstrates that anatomical orientation is an important factor in deep-learning-based MRI classification. Using all MRI images as a single mixed group may hide these plane-specific differences.
+
+\section{Interpretation of Sagittal Plane Performance}\label{interpretation-of-sagittal-plane-performance}
+
+The sagittal plane produced the strongest classification accuracy for most of the evaluated models. This pattern was observed for both CNN and transformer-based architectures. ViT achieved its highest accuracy of 96.91\% in the sagittal plane, while ResNet50 also reached its highest accuracy of 95.10\% in this view. One possible explanation is that sagittal images provide a side view of the brain in which several important anatomical structures can be seen along the anterior-posterior direction. Depending on the location and shape of a tumor, this view may provide useful structural information that helps the model distinguish between different classes. The results suggest that the models were able to use these spatial patterns effectively. The ROC-AUC analysis also supports the strong sagittal performance. All seven models achieved high AUC values in this plane. ViT reached an AUC of 0.9982, followed by MobileNetV3Large at 0.9925, ResNet50 at 0.9918, and InceptionV3 at 0.9910. These values show that the models were able to separate the classes effectively in the sagittal test data.
+
+The confusion matrix analysis also showed low error counts for several sagittal classes. For example, ViT correctly identified all 109 meningioma samples and 160 of the 161 pituitary samples. It also produced no false positives for the sagittal glioma and pituitary classes. ResNet50 similarly showed strong results, particularly for meningioma, No Tumor, and pituitary cases. The explainability analysis provides another view of this behavior. Both ResNet50 Grad-CAM and ViT Attention Rollout highlighted regions around important central and surrounding anatomical structures in the sagittal examples. ResNet50 generally produced more concentrated activation, while ViT distributed attention across a broader area. Although these findings are encouraging, the sagittal results should be interpreted with caution. In particular, the sagittal No Tumor test subset contained only a very small number of samples. Therefore, strong class-wise performance for this class cannot be considered equally reliable as performance measured using classes with much larger test support. The results therefore suggest that sagittal orientation was particularly effective within the current experimental setting, but further validation using larger and more balanced datasets would be needed before making a broader conclusion.
+
+\section{Axial and Coronal Plane Performance Patterns}\label{axial-and-coronal-plane-performance-patterns}
+
+The axial and coronal planes produced different performance patterns compared with the sagittal plane. The axial plane generally showed balanced performance across the evaluation metrics, whereas the coronal plane showed greater variation between precision, recall, specificity, and F1-score. For the axial plane, ViT achieved the highest accuracy at 93.90\%, followed by ResNet50 at 92.43\%. Most models also maintained high specificity values above 95\%. This indicates that the models were generally effective at recognizing negative samples in one-vs-rest evaluation. The axial results also showed that some classes were more difficult to detect than others. For example, the glioma class produced more false negatives for both ResNet50 and ViT than the other classes. The confusion matrix analysis showed that ResNet50 missed 57 axial glioma samples, while ViT missed 50. In contrast, both models showed very few false negatives for No Tumor and pituitary samples. This suggests that the difficulty of classification depended not only on MRI orientation but also on the tumor class. The coronal plane showed a different pattern. Several CNN models achieved high recall and specificity but relatively low precision and F1-score. This was particularly noticeable because the No Tumor class contained only one positive test image. With such limited class support, a small number of false-positive predictions can cause a large change in precision and F1-score. Despite this class imbalance, ViT achieved strong coronal performance, including 95.72\% accuracy and an AUC of 0.9967. The confusion matrix analysis showed that ViT reduced the number of glioma false negatives from 26 for ResNet50 to 11 and reduced meningioma false positives from 21 to 7. This indicates that ViT handled the coronal data more effectively than ResNet50 for these classes. The results therefore show that axial and coronal images present different classification challenges. Axial images produced relatively stable performance across models, while coronal images showed greater sensitivity to class imbalance and architecture choice.
+
+\section{Effect of Deep-Learning Architecture}\label{effect-of-deep-learning-architecture}
+
+The experimental results show that model architecture had an important effect on brain tumor classification performance. Although all seven models were trained and evaluated using the same plane-wise classification framework, their results were different across the axial, coronal, and sagittal planes. This indicates that the way a model extracts and combines image features can influence how effectively it recognizes tumor-related patterns. The CNN models rely mainly on convolution operations to learn local visual features such as edges, textures, boundaries, and small structural changes. However, each CNN architecture organizes these operations differently. ResNet50 uses residual connections, DenseNet121 promotes feature reuse through dense connections, EfficientNetB3 uses compound scaling, MobileNetV3 is designed for computational efficiency, InceptionV3 extracts information at multiple spatial scales, and VGG16 follows a relatively simple sequential convolutional design. These architectural differences can explain why the CNN models produced different results even when they were evaluated on the same MRI planes. Among the CNN architectures, ResNet50 produced the strongest overall accuracy in this study. It achieved 92.43\% accuracy for axial images, 89.60\% for coronal images, and 95.10\% for sagittal images. InceptionV3 and MobileNetV3 also produced strong results in several planes, while DenseNet121 and EfficientNetB3 showed comparatively lower accuracy in the present experimental setting. ViT followed a different feature-learning approach and achieved the highest accuracy in all three planes. Its accuracy reached 93.90\% for axial, 95.72\% for coronal, and 96.91\% for sagittal images. These results suggest that both local feature extraction and global contextual learning are useful for MRI classification, but the global attention mechanism of ViT was particularly effective for the dataset used in this study. The findings are consistent with the architectural characteristics discussed in Chapter 3. However, the performance differences observed here should be interpreted within the current dataset, preprocessing strategy, training procedure, and class distribution.
+
+\subsection{CNN Architecture Behavior}\label{cnn-architecture-behaviour}
+
+The six CNN models showed different behavior across the three MRI planes. Although all CNNs use convolutional layers, the way they process and reuse image features is different. This led to noticeable differences in accuracy, precision, recall, specificity, and F1-score.
+
+ResNet50 showed the strongest overall performance among the CNN models. Its residual connections allow information to pass through deeper layers while reducing the difficulty of training a deep network. In this study, ResNet50 performed particularly well in the axial and sagittal planes. Its sagittal accuracy of 95.10\% was the highest result among the CNN architectures.
+
+InceptionV3 also showed strong performance. Its parallel convolution branches allow the model to examine image patterns at different spatial scales. This may be useful for MRI classification because tumors can differ in size, shape, and location. InceptionV3 achieved 90.52\% accuracy in the coronal plane and 93.56\% in the sagittal plane, showing that its multi-scale feature extraction was effective for these views.
+
+MobileNetV3 produced competitive results despite being designed as a lightweight architecture. It achieved 93.56\% accuracy in the sagittal plane, which was equal to the sagittal accuracy of InceptionV3. This shows that a computationally efficient model can still achieve strong classification results.
+
+VGG16 also produced relatively stable results across the three planes. However, its simpler sequential architecture did not provide the highest performance in any of the evaluated views. DenseNet121 and EfficientNetB3 produced lower accuracy values compared with ResNet50, InceptionV3, and MobileNetV3 in this experiment.
+
+The Grad-CAM results also showed that the CNN models did not always focus on the same regions of an MRI image. Some models produced concentrated activation around specific regions, while others showed broader or weaker activation patterns. This supports the idea that different CNN architectures can reach the same prediction by learning different visual representations. Overall, the CNN results demonstrate that architectural design influences how local MRI features are learned. ResNet50 provided the strongest CNN performance in this study, while the other architectures showed different strengths depending on the MRI plane.
+
+\subsection{Vision Transformer Behavior}\label{vision-transformer-behaviour}
+
+ViT showed the strongest overall classification performance among the seven evaluated models. Unlike CNN architectures, ViT does not rely mainly on convolutional filters to build image features. Instead, the input image is divided into patches, and self-attention is used to learn relationships between these patches. This approach allows ViT to consider information from different parts of the MRI image at the same time. Such global relationships may be useful for brain tumor classification because tumor appearance can depend on shape, position, surrounding tissue, and broader anatomical structure.
+
+The experimental results showed that ViT achieved the highest accuracy in every MRI plane. It obtained 93.90\% accuracy for axial images, 95.72\% for coronal images, and 96.91\% for sagittal images. It also achieved the highest ROC-AUC values of 0.9861, 0.9967, and 0.9982 for the axial, coronal, and sagittal planes, respectively. The confusion matrix analysis also showed that ViT reduced false-positive and false-negative errors for several classes compared with ResNet50. For example, in the coronal plane, ViT reduced glioma false negatives from 26 to 11 and meningioma false positives from 21 to 7. These results show that ViT was able to maintain strong performance even in a plane where several CNN models showed larger variation.
+
+The Attention Rollout visualizations provide another view of ViT behavior. The attention maps generally covered broader image regions rather than only one small local area. This pattern is consistent with the self-attention mechanism, which allows the model to combine information from multiple image patches. However, broader attention should not automatically be interpreted as better medical localization. Attention Rollout only shows which regions contributed to the model\textquotesingle s decision. It does not identify exact tumor boundaries or provide clinical evidence. Within this study, the ViT results mainly show that global contextual learning was effective for the classification task.
+
+\section{CNN Local Features vs. ViT Global Context}\label{cnn-local-features-vs.-vit-global-context}
+
+One of the main differences between CNN and ViT architectures is the way they process spatial information. CNNs mainly learn local patterns through convolutional filters. These filters are effective at detecting features such as edges, textures, shapes, and tumor boundaries. As information moves through deeper convolutional layers, the model gradually combines these local features into more complex representations. ViT follows a different approach. It divides an MRI image into patches and uses self-attention to examine relationships between different patches. As a result, the model can directly consider information from separated regions of the image. This allows ViT to capture broader anatomical context and long-range spatial relationships. The experimental results reflect this difference. ResNet50, which was the strongest CNN model, achieved a mean accuracy of approximately 92.38\%, while ViT achieved a higher mean accuracy of approximately 95.51\%. ViT also achieved the highest accuracy and ROC-AUC value in each anatomical plane. The explainability results provide a visual example of the difference between local and global feature learning. ResNet50 Grad-CAM often produced relatively concentrated activation around specific image regions. In contrast, ViT Attention Rollout generally showed attention distributed across a wider part of the MRI image. This suggests that ResNet50 relied more strongly on localized visual features, while ViT considered broader relationships across the image.
+
+This difference was visible in the axial, coronal, and sagittal examples. For the coronal glioma image, ResNet50 showed a strong localized activation near the abnormal region, whereas ViT distributed attention across several regions. Similarly, for the sagittal pituitary example, ResNet50 produced a more concentrated response while ViT considered a wider area. These findings do not mean that local CNN features are unimportant. CNN models achieved strong results throughout the study, particularly ResNet50, InceptionV3, and MobileNetV3. Local features such as edges, textures, and tumor boundaries remain useful for classification. However, the results suggest that combining information from a broader anatomical region may provide an additional advantage for this dataset. Overall, the comparison shows that CNNs and ViT learn MRI information in different ways. CNNs are effective at extracting detailed local features, whereas ViT can model wider spatial relationships through self-attention. In the present study, the global contextual learning of ViT was associated with stronger overall classification performance across the three MRI planes.
+
+\section{Interpretation of ROC-AUC Results}\label{interpretation-of-roc-auc-results}
+
+ROC-AUC was used to examine how effectively each model separated one brain tumor class from the remaining classes across different decision thresholds. Unlike accuracy, which is calculated after making the final class prediction, ROC-AUC evaluates the discriminative ability of a classifier over a range of thresholds. Therefore, it provides additional information about how clearly the predicted probabilities distinguish different classes \cite{ref69}. The ROC-AUC results were high for most of the evaluated architectures, showing that the models generally learned useful features for distinguishing glioma, meningioma, pituitary tumor, and no-tumor images. Among all architectures, ViT achieved the highest macro ROC-AUC in every anatomical plane, with values of 0.9861 for axial, 0.9967 for coronal, and 0.9982 for sagittal images. The CNN models also produced strong ROC-AUC values. ResNet50 achieved 0.9805, 0.9867, and 0.9918 for the axial, coronal, and sagittal planes, respectively. MobileNetV3Large obtained 0.9779, 0.9801, and 0.9925, while InceptionV3 achieved 0.9774, 0.9892, and 0.9910. These results show that the CNN architectures were also able to separate the four classes effectively, although their overall AUC values were lower than those obtained by ViT. The sagittal plane produced particularly high ROC-AUC values for several architectures. This pattern is consistent with the accuracy results, where many models also achieved their strongest performance on sagittal images. However, the higher sagittal ROC-AUC should not be interpreted as evidence that anatomical orientation alone caused the improvement. Differences in sample size and class distribution among the three plane-specific datasets may also have influenced the results. The combination of high accuracy and high ROC-AUC is important when interpreting ViT performance. High accuracy indicates that a large proportion of test samples were assigned to the correct classes, while high ROC-AUC indicates that the predicted scores provided strong class separation over different thresholds. Therefore, ROC-AUC supports the overall performance findings, but it should be interpreted together with precision, recall, specificity, F1-score, and confusion matrix results.
+
+\section{Class-Wise Classification Difficulties}\label{class-wise-classification-difficulties}
+
+The class-wise analysis showed that the four categories were not equally difficult to classify. The level of difficulty also changed across anatomical planes and model architectures. Therefore, overall accuracy alone does not provide a complete description of model performance. In the axial plane, glioma was the most difficult class for most of the evaluated architectures. Although glioma precision was generally high, recall was considerably lower than for the other classes. For example, ViT achieved 99.21\% precision for glioma but only 71.59\% recall. This means that when ViT predicted an image as glioma, the prediction was usually correct, but a considerable number of actual glioma images were classified as another category. In comparison, ViT achieved 99.75\% recall for the no-tumor class and 98.43\% recall for pituitary tumors.
+
+A similar pattern was observed for the CNN architectures. ResNet50 achieved 67.61\% glioma recall, DenseNet121 64.20\%, EfficientNetB3 69.32\%, MobileNetV3Large 67.61\%, InceptionV3 71.59\%, and VGG16 65.34\%. In contrast, no-tumor and pituitary recall values were much higher for most models. These results indicate that glioma presented greater classification difficulty in the axial plane. A possible reason is that glioma images may show greater variation in tumor shape, location, boundary, and appearance. However, the present experiments were not designed to establish the exact anatomical cause of this difficulty. Therefore, the lower glioma recall is interpreted as an observed classification pattern rather than a confirmed biological explanation. The no-tumor class showed a different pattern. In the axial test set, the no-tumor category contained 396 images and was classified reliably by most architectures. However, only one no-tumor image was present in the coronal test set and only three were present in the sagittal test set. As a result, class-wise performance values for no tumor in these planes were highly sensitive to individual predictions.
+
+For example, ViT correctly detected the single coronal no-tumor image, resulting in 100\% recall, but its precision was only 50.00\%. Similarly, all three sagittal no-tumor images were correctly identified, producing 100\% recall, while precision was only 42.86\%. These results demonstrate that a high recall value based on very few samples should be interpreted carefully. Pituitary tumors were generally classified more consistently than glioma. In several model-plane combinations, pituitary recall approached or reached 100\%. Meningioma usually showed intermediate performance between the more difficult glioma category and the more consistently recognized pituitary and no-tumor classes. Overall, the class-wise results demonstrate that classification difficulty depends on both tumor category and anatomical orientation. Glioma was particularly difficult in the axial plane, while the small number of no-tumor samples reduced the reliability of class-specific evaluation in the coronal and sagittal planes.
+
+\section{Effect of Plane-Specific Class Imbalance}\label{effect-of-plane-specific-class-imbalance}
+
+Class imbalance is an important factor when interpreting the plane-wise results. In an imbalanced dataset, some classes contain substantially more samples than others. This can influence both model learning and performance evaluation because a high overall score may be obtained even when a smaller class is not classified reliably \cite{ref70}. The overall test set used in this research contained 1,600 images and was balanced across the four categories, with 400 images per class. However, after the images were organized according to anatomical orientation, the class distribution became highly unequal within individual planes.
+
+The axial test set contained 176 glioma, 186 meningioma, 396 no-tumor, and 127 pituitary images. In comparison, the coronal test set contained only one no-tumor image, while the sagittal test set contained only three no-tumor images. Therefore, the overall test dataset was balanced by class, but the plane-specific test subsets were not. This imbalance has an important effect on class-wise metrics. For example, correctly classifying the single coronal no-tumor image immediately produces a recall of 100\%. Similarly, correctly classifying all three sagittal no-tumor images also produces 100\% recall. However, these values are based on very small sample counts and therefore do not provide the same level of evidence as a high recall calculated from a much larger test population. Plane-specific imbalance also helps explain why some coronal and sagittal precision and F1-score values were noticeably lower than the corresponding accuracy, recall, and specificity values. When only a few actual samples exist for a class, even a small number of false-positive predictions can sharply reduce precision. This can be observed in the ViT results, where no-tumor precision was 50.00\% for the coronal plane and 42.86\% for the sagittal plane despite 100\% recall in both cases.
+
+The imbalance should also be considered when comparing overall performance between anatomical planes. Although the sagittal plane achieved the highest average accuracy, its class composition was different from that of the axial and coronal test sets. Therefore, the observed differences cannot be attributed only to anatomical orientation. Dataset size and plane-specific class distribution may also have contributed to the measured performance differences. For this reason, the results were interpreted using several complementary measures rather than accuracy alone. Precision, recall, specificity, F1-score, ROC-AUC, and confusion matrices provide additional information about class-specific behavior and make the effect of imbalance more visible.
+
+\section{Explainability Interpretation}\label{explainability-interpretation}
+
+The explainability analysis was used to investigate which parts of the MRI images influenced the predictions produced by the trained models. Grad-CAM was applied to the CNN architectures, while Attention Rollout was applied to ViT. These approaches were selected because CNNs and Vision Transformers process spatial information in different ways. The Grad-CAM visualizations generally showed more localized activation patterns. In several representative examples, stronger activation appeared near the visible tumor region. This behavior is consistent with the convolution-based structure of CNNs, where image features are gradually learned through local receptive fields. The ViT Attention Rollout maps showed a broader distribution of attention across the MRI images. Instead of concentrating only on a small region, the attention maps often covered the tumor together with surrounding anatomical structures. This pattern is consistent with the self-attention mechanism of ViT, which allows relationships to be formed between spatially distant image patches.
+
+The broader attention pattern may provide one possible explanation for the consistent performance of ViT across the three anatomical planes. Brain tumor classification may depend not only on the appearance of the tumor itself but also on its relationship with surrounding anatomical structures. By processing relationships among image patches, ViT can use information from a wider spatial area than a purely local convolutional representation. The comparison between Grad-CAM and Attention Rollout therefore suggests different feature-learning behavior between the two architecture families. CNNs tended to produce more localized response patterns, while ViT showed broader spatial attention. These visual patterns are consistent with the architectural difference between convolution-based local feature extraction and transformer-based global contextual learning.
+
+However, explainability maps must be interpreted carefully. A highlighted region does not prove that a model has learned the same reasoning that a radiologist would use. Saliency maps can vary in localization quality, stability, and sensitivity to model behavior. Therefore, they should be treated as supporting visual evidence rather than as direct proof of clinical reasoning \cite{ref71}. In this research, Grad-CAM and Attention Rollout were therefore used to complement the quantitative results. The explainability findings were interpreted together with accuracy, precision, recall, specificity, F1-score, ROC-AUC, and confusion matrices. This combination provides a more complete understanding of how the CNN and ViT models behaved across axial, coronal, and sagittal MRI images.
+
+\section{Comparison with Existing Studies}\label{comparison-with-existing-studies}
+
+The results of this study were compared with representative brain tumor classification studies already reviewed in Chapter 2. The purpose of this comparison is not to determine which study is superior because the datasets, class distributions, preprocessing methods, model architectures, and evaluation protocols are different. Instead, the comparison is used to show how the present work differs from previous research and how it addresses the anatomical-plane research gap. Jansi et al. \cite{ref29} used a VGG16-based convolutional autoencoder with BiLSTM feature refinement and reported 96.8\% accuracy for binary tumor classification. Their approach demonstrated effective feature extraction and refinement, but axial, coronal, and sagittal MRI orientations were not investigated separately. Gomes and Barbosa \cite{ref33} compared multiple deep-learning approaches and included explainability analysis using Grad-CAM, LIME, and Occlusion Sensitivity. ViT achieved the strongest reported accuracy of 98.17\% on their dataset of 7,023 MRI images. However, the dataset was described as axial MRI slices, and therefore the study did not provide a controlled comparison among all three anatomical planes.
+
+Hasnain et al. \cite{ref36} combined CNN-based local feature extraction with transformer-based global representation through an Adaptive Attention Gate. Their four-class framework achieved 97.60\% accuracy, showing the potential of combining convolutional and transformer features. However, their work focused on feature fusion rather than determining how classification performance changes across anatomical orientations. Mohammadi and Ziaratban \cite{ref37} developed TCAFNet using cross-scale attention, feature fusion, and transformer-based refinement. Their model reported 99.35\% on Figshare, 99.29\% on Nickparvar, and 99.67\% on Br35H; the Br35H evaluation used binary classification. The study mainly focused on improving architecture and cross-dataset performance rather than evaluating the same models separately on axial, coronal, and sagittal MRI images. Maity et al. \cite{ref43} proposed a hybrid ViT-CNN framework with multiple preprocessing representations and reported 96.42\% accuracy for the baseline-normalized view. In their work, the term multi-view refers to different preprocessing representations of the same images rather than axial, coronal, and sagittal anatomical planes. Therefore, their work addresses preprocessing robustness but does not isolate the effect of MRI orientation. Rasheed et al. \cite{ref31} applied DenseNet121 with transfer learning for multiclass brain tumor classification and achieved 96.90\% accuracy. Their results demonstrate the usefulness of DenseNet-based transfer learning, but the study evaluates a single architecture without controlled anatomical-plane comparison. Table~\ref{tab:7-1} summarizes the main differences between these studies and the present research.
+
+% ======================================================
+% TABLE 6.1 - FINAL IMPROVED FORMAT
+% ======================================================
+
+\begingroup
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+\renewcommand{\arraystretch}{1.30}
+
+\begin{longtable}{@{}
+>{\raggedright\arraybackslash}p{0.19\linewidth}
+>{\raggedright\arraybackslash}p{0.18\linewidth}
+>{\raggedright\arraybackslash}p{0.16\linewidth}
+>{\raggedright\arraybackslash}p{0.18\linewidth}
+>{\raggedright\arraybackslash}p{
+    \dimexpr0.29\linewidth-8\tabcolsep\relax
+}
+@{}}
+
+\caption{Comparison of the proposed plane-wise study
+with recent brain tumor classification studies}
+\label{tab:7-1}\\
+
+\toprule
+
+\textbf{Study} &
+\textbf{Method} &
+\textbf{Classification Setting} &
+\textbf{Reported Result} &
+\textbf{Anatomical-Plane Analysis} \\
+
+\midrule
+\endfirsthead
+
+\toprule
+
+\textbf{Study} &
+\textbf{Method} &
+\textbf{Classification Setting} &
+\textbf{Reported Result} &
+\textbf{Anatomical-Plane Analysis} \\
+
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+Jansi et al.~\cite{ref29} &
+VGG16-CAE + BiLSTM &
+Binary tumor classification &
+96.8\% accuracy &
+No separate axial, coronal, and sagittal comparison \\
+
+\addlinespace[3pt]
+
+Gomes and Barbosa~\cite{ref33} &
+CNNs + ViT + XAI &
+Multiclass classification &
+ViT: 98.17\% accuracy &
+Mainly axial MRI slices; no three-plane comparison \\
+
+\addlinespace[3pt]
+
+Hasnain et al.~\cite{ref36} &
+Hybrid CNN-ViT + Adaptive Attention Gate &
+Four-class classification &
+97.60\% accuracy &
+Plane effect not evaluated separately \\
+
+\addlinespace[3pt]
+
+Mohammadi and Ziaratban~\cite{ref37} &
+Cross-scale attention + feature fusion + Transformer &
+Multiclass and binary classification across datasets &
+99.29\%--99.67\% accuracy &
+Architecture-focused rather than plane-wise \\
+
+\addlinespace[3pt]
+
+Maity et al.~\cite{ref43} &
+Hybrid ViT-CNN + multi-view preprocessing &
+Four-class classification &
+96.42\% accuracy &
+Multi-view refers to preprocessing, not anatomical planes \\
+
+\addlinespace[3pt]
+
+Rasheed et al.~\cite{ref31} &
+DenseNet121 + transfer learning &
+Multiclass classification &
+96.90\% accuracy &
+Single-model study without plane-wise comparison \\
+
+\midrule
+
+\textbf{Proposed study} &
+Six CNNs + ViT &
+Four-class classification across three anatomical planes &
+\textbf{ViT:}\newline
+Axial: \textbf{93.90\%}\newline
+Coronal: \textbf{95.72\%}\newline
+Sagittal: \textbf{96.91\%} &
+\textbf{Yes.} Seven models evaluated separately on all three planes \\
+
+\end{longtable}
+
+\endgroup
+
+The reported accuracy values in Table~\ref{tab:7-1} should not be compared as direct head-to-head results because each study used different datasets and experimental settings. The main distinction of the present work is its controlled plane-wise design. The same seven architectures were evaluated independently on axial, coronal, and sagittal images, allowing the effect of anatomical orientation to be examined directly. Previous studies mainly concentrated on architecture improvement, transfer learning, feature fusion, preprocessing, or interpretability, while systematic three-plane benchmarking remained limited.
+
+\section{Research Contributions}\label{research-contributions}
+
+The main contribution of this research is the development of a systematic framework for evaluating brain tumor classification according to anatomical MRI orientation. Instead of combining MRI images from different views into a single dataset, axial, coronal, and sagittal images were organized and evaluated separately. This design makes it possible to examine how model performance changes with anatomical orientation. A second contribution is the controlled comparison of seven different deep-learning architectures under the same four-class classification setting. Six CNN architectures---VGG16, ResNet50, DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3---were compared with Vision Transformer. Since each architecture was evaluated on all three anatomical planes, the experimental design produced 21 independent model-plane evaluations.
+
+The study also provides detailed plane-wise and class-wise analysis rather than relying only on overall accuracy. Precision, recall, specificity, F1-score, ROC-AUC, and confusion matrices were used to identify differences that were not visible from accuracy alone. For example, the results showed that some models achieved high overall performance while still having difficulty recognizing glioma in the axial plane or producing unstable no-tumor metrics in the highly imbalanced coronal and sagittal subsets. Another contribution is the direct comparison of CNN and transformer behavior. ViT achieved the highest accuracy in all three anatomical planes, reaching 93.90\% for axial, 95.72\% for coronal, and 96.91\% for sagittal images. Its ROC-AUC values were also highest across the three orientations. This provides experimental evidence that transformer-based global representation can be effective for the plane-wise MRI classification setting investigated in this study. Finally, the research integrates quantitative evaluation with explainability analysis. Grad-CAM was used for the CNN architectures, while Attention Rollout was used for ViT. This allowed classification results to be examined together with the spatial regions that influenced model predictions. The combined framework therefore contributes not only a model comparison but also an analysis of anatomical orientation, class-specific behavior, and model interpretability.
+
+\section{Potential Clinical Significance}\label{potential-clinical-significance}
+
+The findings of this research have potential relevance to computer-assisted brain MRI analysis. The results show that classification performance changes across anatomical orientations, suggesting that the orientation of an MRI image should be considered when developing automated classification systems rather than treating all 2D MRI slices as equivalent. A plane-aware classification system could potentially support radiologists by providing additional information about which anatomical views produce more reliable predictions for a given automated model. Such systems may also help reduce repetitive image-review tasks and provide a consistent computational assessment alongside clinical interpretation. The explainability component may provide further value by showing which image regions contributed to a prediction. Grad-CAM and Attention Rollout can help users examine whether the model response is concentrated around relevant image regions rather than relying only on a final class label. However, these visualizations should be treated as supporting information rather than as clinical evidence. The current results should not be interpreted as demonstrating clinical readiness. Successful clinical use of artificial intelligence requires more than high test-set performance. Models must also be evaluated for generalization, reliability, workflow integration, transparency, and performance on data from different clinical environments \cite{ref72}. Therefore, the proposed framework should be viewed as an experimental step toward plane-aware computer-assisted MRI classification rather than as a replacement for radiological diagnosis.

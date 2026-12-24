@@ -1,0 +1,1 @@
+Place the plane-organized dataset in `View_Input_Dataset/`, with `Train`, `Validation`, and `Testing` folders, each containing `Axial`, `Coronal`, and `Sagittal`, each containing the four class folders. Keep class names consistent across splits. Images are not distributed here. See ../docs/dataset.tex for source details.

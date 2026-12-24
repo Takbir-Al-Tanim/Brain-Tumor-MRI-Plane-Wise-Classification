@@ -1,0 +1,527 @@
+\chapter{Method}\label{chapter-5-method}
+
+\section{Overview}\label{overview}
+
+This chapter describes the proposed methodology used for anatomical plane-wise brain tumor classification. The complete process begins with the cleaned MRI dataset and continues through anatomical plane organization, image preprocessing, data augmentation, model training, evaluation, explainability analysis, and final comparison. The main purpose of the proposed method is to evaluate whether the anatomical orientation of an MRI image affects the classification behavior of different deep-learning architectures.
+
+The study considers three anatomical planes---axial, coronal, and sagittal---and four target classes: glioma, meningioma, pituitary tumor, and no tumor. Six CNN architectures and one Vision Transformer are evaluated separately on each anatomical plane. Therefore, the experimental design contains 21 independent plane--model combinations. The same general evaluation procedure is followed for all models so that their performance can be compared under consistent experimental conditions.
+
+\section{Overall Plane-Wise Classification Framework}\label{overall-plane-wise-classification-framework}
+
+The overall methodology of the proposed study is illustrated in Figure~\ref{fig:5-1}. The framework begins with brain MRI images belonging to four classes: glioma, meningioma, pituitary tumor, and no tumor. Before model training, the dataset undergoes a cleaning stage in which duplicate images are removed, image quality is checked, and measures are taken to reduce the risk of data leakage. The cleaned MRI images are then organized into axial, coronal, and sagittal groups. Each anatomical plane is treated as an independent dataset so that the effect of MRI orientation can be examined separately. After plane-wise organization, the images are passed through the preprocessing and augmentation stage. The images are resized according to the input requirements of the selected models and normalized before training.
+Data augmentation is applied to the training images using operations such as rotation, horizontal flipping, zooming, translation, and contrast adjustment. These transformations increase the variety of the training samples while preserving the original class labels. The central part of the framework is the controlled \mbox{plane--model} benchmark. Seven deep-learning architectures are included: VGG16, ResNet50, DenseNet121, EfficientNetB3, MobileNetV3Large, InceptionV3, and Vision Transformer. Each architecture is trained and evaluated separately on axial, coronal, and sagittal images. This produces
+
+\begin{equation}
+\label{eq:method-01}
+3\text{~anatomical~planes} \times 7\text{~models} = 21\text{~independent~experiments}.
+\end{equation}For example, VGG16 is evaluated separately on the axial, coronal, and sagittal datasets, and the same procedure is followed for the remaining six architectures. This experimental structure allows the effect of anatomical orientation to be examined while keeping the overall classification task consistent across the models. The predictions from each plane--model experiment are evaluated using several quantitative measures, including accuracy, precision, recall, specificity, F1-score, ROC-AUC, and confusion matrices. Using several metrics provides a more complete evaluation than relying only on classification accuracy, particularly because the class distribution differs between some anatomical planes. The framework also includes explainability analysis. Grad-CAM is used to examine the image regions emphasized by CNN-based models, while Attention Rollout is used to visualize the attention behavior of the Vision Transformer. These visual explanations support the quantitative results by showing which parts of the MRI images contribute to the model predictions. Finally, the results from all experiments are compared across models, anatomical planes, and tumor classes. The comparative analysis is used to examine which anatomical plane provides the most useful information for classification, which model produces the most consistent performance, how CNN and Vision Transformer behavior differs, and which plane--class combinations contribute most strongly to classification errors. In this way, the proposed framework evaluates both model performance and the effect of anatomical orientation within a single controlled experimental design.
+
+\begin{figure}[htbp]
+\centering
+
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=6.77014in]{media/image15.jpg}}
+\caption{Overall methodology for anatomical plane-wise brain tumor classification.}
+\label{fig:5-1}
+\end{figure}
+
+\clearpage
+
+\section{Image Preprocessing}
+
+\subsection{Image Resizing}\label{image-resizing}
+
+The original MRI images had different spatial dimensions. However, the selected deep-learning architectures require fixed input sizes. Therefore, each image was resized according to the input resolution of the model being trained. VGG16, ResNet50, DenseNet121, and MobileNetV3Large used an input size of 224 \ensuremath{\times} 224 pixels. EfficientNetB3 used 300 \ensuremath{\times} 300 pixels, while InceptionV3 used 299 \ensuremath{\times} 299 pixels. The Vision Transformer used an input resolution of 224 \ensuremath{\times} 224 pixels. The MRI images were represented using three channels so that they were compatible with the pretrained models. The same resizing configuration was maintained for the training, validation, and testing sets of each model. This ensured that a model received images at the same spatial resolution during both training and evaluation.
+
+\subsection{Pixel Normalization}\label{pixel-normalization}
+
+After resizing, the pixel values were normalized according to the preprocessing requirements of the corresponding pretrained architecture. Normalization places the input values into a numerical form suitable for the model and ensures consistency with the preprocessing used for its pretrained weights. For the CNN architectures implemented using TensorFlow/Keras, model-specific preprocessing was applied where required. Therefore, a single normalization rule was not applied to all CNN models. Instead, each architecture received the pixel representation expected by its pretrained implementation. For the Vision Transformer implemented using the Hugging Face/PyTorch framework, the corresponding image processor was used to prepare and normalize the input images. Normalization was applied consistently to the training, validation, and testing datasets. This step standardized the numerical representation of the input images but did not change their class labels or anatomical planes.
+
+\subsection{Model-Specific Input Preparation}\label{model-specific-input-preparation}
+
+Although the seven models were evaluated on the same brain tumor classification task, they did not all use the same input configuration. Therefore, model-specific input preparation was performed before an image was passed to the corresponding network. The main difference was the required spatial resolution, while the normalization procedure also followed the requirements of each pretrained implementation. For the CNN models, the resized MRI images were prepared through their TensorFlow/Keras input pipelines. VGG16, ResNet50, DenseNet121, and MobileNetV3Large received 224 \ensuremath{\times} 224 \ensuremath{\times} 3 input images. EfficientNetB3 received 300 \ensuremath{\times} 300 \ensuremath{\times} 3 input images, while InceptionV3 received 299 \ensuremath{\times} 299 \ensuremath{\times} 3 input images. For the Vision Transformer, the images were prepared as 224 \ensuremath{\times} 224 \ensuremath{\times} 3 inputs using the corresponding Hugging Face image-processing pipeline. The model-specific preprocessing configurations used in this study are summarized in Table~\ref{tab:5-1}.
+
+% ======================================================
+% TABLE 4.1 - BALANCED COLUMN WIDTH AND SPACING
+% ======================================================
+
+\begingroup
+
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{longtable}{@{}
+>{\raggedright\arraybackslash}p{0.20\linewidth}
+>{\centering\arraybackslash}p{0.12\linewidth}
+>{\centering\arraybackslash}p{0.10\linewidth}
+>{\raggedright\arraybackslash}p{0.21\linewidth}
+>{\raggedright\arraybackslash}p{
+    \dimexpr0.37\linewidth-8\tabcolsep\relax
+}
+@{}}
+
+\caption{Model Input Requirements and Preprocessing Configuration}
+\label{tab:5-1}\\
+
+\toprule
+
+\textbf{Model} &
+\textbf{Input Size} &
+\textbf{Channels} &
+\textbf{Framework} &
+\textbf{Input Preparation} \\
+
+\midrule
+\endfirsthead
+
+\toprule
+
+\textbf{Model} &
+\textbf{Input Size} &
+\textbf{Channels} &
+\textbf{Framework} &
+\textbf{Input Preparation} \\
+
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+VGG16 &
+$224 \times 224$ &
+3 &
+TensorFlow/Keras &
+Resize and VGG16-specific preprocessing \\
+
+\addlinespace[2pt]
+
+ResNet50 &
+$224 \times 224$ &
+3 &
+TensorFlow/Keras &
+Resize and ResNet50-specific preprocessing \\
+
+\addlinespace[2pt]
+
+DenseNet121 &
+$224 \times 224$ &
+3 &
+TensorFlow/Keras &
+Resize and DenseNet121-specific preprocessing \\
+
+\addlinespace[2pt]
+
+EfficientNetB3 &
+$300 \times 300$ &
+3 &
+TensorFlow/Keras &
+Resize and EfficientNetB3-compatible preprocessing \\
+
+\addlinespace[2pt]
+
+MobileNetV3Large &
+$224 \times 224$ &
+3 &
+TensorFlow/Keras &
+Resize and MobileNetV3Large-compatible preprocessing \\
+
+\addlinespace[2pt]
+
+InceptionV3 &
+$299 \times 299$ &
+3 &
+TensorFlow/Keras &
+Resize and InceptionV3-specific preprocessing \\
+
+\addlinespace[2pt]
+
+Vision Transformer &
+$224 \times 224$ &
+3 &
+PyTorch/Hugging Face &
+Resize and pretrained ViT image-processor normalization \\
+
+\end{longtable}
+
+\endgroup
+
+Using model-specific input preparation allowed each architecture to receive MRI images in the format expected by its pretrained configuration while maintaining consistent axial, coronal, and sagittal experimental pipelines.
+
+
+\section{Data Augmentation}\label{data-augmentation}
+Data augmentation was applied to the training images to increase image variety and reduce overfitting. Instead of creating completely new MRI scans, augmentation produces modified versions of the existing training images while keeping their original class labels. The transformations used in this study included horizontal flipping, rotation, zooming, translation, and contrast adjustment. These operations introduce changes in image orientation, position, scale, and appearance, allowing the models to learn more general visual features rather than depending too strongly on the exact appearance of the training images. Image augmentation is commonly used in deep learning to improve the diversity of limited image datasets and support better model generalization \cite{ref59}. Augmentation was applied only to the training data. Validation and testing images were not randomly augmented because they were used to measure model performance on unchanged samples. The augmentation settings were selected to preserve important anatomical structures and tumor-related information. Figure~\ref{fig:5-2} shows representative examples of the preprocessing and augmentation operations used in this study.
+\begin{figure}[htbp]
+\centering
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=7.33339in]{media/image16.pdf}}
+\caption{MRI preprocessing and augmentation examples used in the proposed framework.}
+\label{fig:5-2}
+\end{figure}
+\subsection{Horizontal Flipping}\label{horizontal-flipping}
+Horizontal flipping creates a mirror image along the left--right direction. This transformation was used to reduce the possibility that a model would depend too strongly on a tumor appearing on a particular side of the image. Since the classification task identifies the tumor category rather than its left or right location, horizontal flipping was treated as a label-preserving transformation. Horizontal flipping was enabled for all six CNN architectures using the Keras \texttt{RandomFlip("horizontal")} layer, which randomly applies horizontal flipping with a probability of 0.5 during training. For the Vision Transformer, the PyTorch \texttt{RandomHorizontalFlip(p=0.5)} transformation was used, providing the same flipping probability.
+\subsection{Rotation}\label{rotation}
+Rotation changes the angle of an MRI image to help the models handle differences in image alignment. ResNet50 and VGG16 used a rotation factor of 0.08, corresponding to a maximum rotation of approximately $\pm 28.8^\circ$. DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used a rotation factor of 0.10, corresponding to approximately $\pm 36^\circ$. These values were implemented using the Keras \texttt{RandomRotation} layer, where the rotation factor represents a fraction of a complete $360^\circ$ rotation. For the Vision Transformer, the PyTorch \texttt{RandomRotation(10)} transformation was applied, allowing random rotations within $\pm 10^\circ$.
+\subsection{Zooming}\label{zooming}
+Zoom augmentation changes the apparent scale of the brain and tumor within the image. This helps the model learn features without depending on one fixed image scale or cropping pattern. ResNet50 and VGG16 used a zoom factor of 0.10, while DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used a zoom factor of 0.15. These settings were implemented using the Keras \texttt{RandomZoom} layer, introducing random zoom variations corresponding to factors of 0.10 and 0.15, respectively. These transformations were used to improve the models' ability to recognize tumor features under different image scales. Zoom augmentation was not applied in the Vision Transformer training pipeline.
+\subsection{Translation}\label{translation}
+Translation moves an image horizontally or vertically to reduce dependence on the exact position of the brain or tumor within the image frame. VGG16 used horizontal and vertical translation factors of 0.05, allowing shifts of up to 5\% of the image dimensions. DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used translation factors of 0.08 in both directions, corresponding to maximum shifts of 8\%. These transformations were implemented using the Keras \texttt{RandomTranslation} layer. ResNet50 did not use translation augmentation. For the Vision Transformer, the PyTorch \texttt{RandomAffine} transformation was configured with \texttt{translate=(0.05, 0.05)}, allowing horizontal and vertical shifts of up to 5\% of the image dimensions.
+\subsection{Contrast Adjustment}\label{contrast-adjustment}
+Contrast adjustment changes the difference between brighter and darker regions of an MRI image. Since the dataset contains images from different public sources, some variation in image appearance is expected. ResNet50 and VGG16 used a contrast adjustment factor of 0.10, while DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used a factor of 0.15. These settings were implemented using the Keras \texttt{RandomContrast} layer, which randomly adjusts image contrast within approximately $\pm 10\%$ and $\pm 15\%$ of the original contrast level, respectively. Contrast augmentation was not applied in the Vision Transformer training pipeline. The augmentation configuration was not exactly the same for every architecture because the CNN and Vision Transformer implementations used different training pipelines. The model-specific augmentation settings are summarized in Table~\ref{tab:5-2}.
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\centering\arraybackslash}p{0.17\textwidth}
+  >{\centering\arraybackslash}p{0.13\textwidth}
+  >{\centering\arraybackslash}p{0.10\textwidth}
+  >{\centering\arraybackslash}p{0.16\textwidth}
+  >{\centering\arraybackslash}p{0.12\textwidth}@{}}
+\caption{Data augmentation configuration used in the model implementations}
+\label{tab:5-2}\\
+\toprule
+\textbf{Model} &
+\textbf{Horizontal Flip} &
+\textbf{Rotation} &
+\textbf{Zoom} &
+\textbf{Translation} &
+\textbf{Contrast} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Model} &
+\textbf{Horizontal Flip} &
+\textbf{Rotation} &
+\textbf{Zoom} &
+\textbf{Translation} &
+\textbf{Contrast} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+ResNet50 &
+$p=0.5$ &
+$0.08$ ($\pm 28.8^\circ$) &
+0.10 &
+--- &
+0.10 \\
+\addlinespace[3pt]
+DenseNet121 &
+$p=0.5$ &
+$0.10$ ($\pm 36^\circ$) &
+0.15 &
+0.08 &
+0.15 \\
+\addlinespace[3pt]
+EfficientNetB3 &
+$p=0.5$ &
+$0.10$ ($\pm 36^\circ$) &
+0.15 &
+0.08 &
+0.15 \\
+\addlinespace[3pt]
+MobileNetV3Large &
+$p=0.5$ &
+$0.10$ ($\pm 36^\circ$) &
+0.15 &
+0.08 &
+0.15 \\
+\addlinespace[3pt]
+InceptionV3 &
+$p=0.5$ &
+$0.10$ ($\pm 36^\circ$) &
+0.15 &
+0.08 &
+0.15 \\
+\addlinespace[3pt]
+VGG16 &
+$p=0.5$ &
+$0.08$ ($\pm 28.8^\circ$) &
+0.10 &
+0.05 &
+0.10 \\
+\addlinespace[3pt]
+Vision Transformer &
+$p=0.5$ &
+$\pm 10^\circ$ &
+--- &
+0.05 &
+--- \\
+\end{longtable}
+\endgroup
+For the TensorFlow/Keras CNN implementations, the rotation factors represent fractions of a complete $360^\circ$ rotation, while zoom, translation, and contrast values represent their corresponding augmentation factors. Horizontal flipping was randomly applied with a probability of 0.5. Translation factors indicate the maximum horizontal and vertical shifts as fractions of the image dimensions. For the Vision Transformer, rotation was specified directly in degrees, with a maximum rotation of $\pm 10^\circ$, and translation was limited to 5\% of the image dimensions in both directions. A dash in Table~\ref{tab:5-2} indicates that the corresponding augmentation was not applied in that model's training pipeline. All augmentation operations were applied only during training.
+
+\section{Model Adaptation for Four-Class Classification}\label{model-adaptation-for-four-class-classification}
+
+The pretrained models used in this study were originally developed for large-scale image classification and therefore contained output layers designed for their original classes. These classification layers were replaced so that each model could perform the four-class brain tumor classification task used in this research. The new output layer contained four units representing glioma, meningioma, pituitary tumor, and no tumor. For the CNN architectures, the pretrained convolutional backbone was retained as the main feature extractor, while a task-specific classification head was added at the end of the network. The final output was converted into class probabilities using the softmax function. For an input sample \(x\), the predicted probability of class k can be expressed as
+\begin{equation}
+\label{eq:method-02}
+P\left( y = k|x \right) = \frac{e^{z_{k}}}{\sum_{j = 1}^{4}e^{z_{j}}}
+\end{equation}where \(z_{k}\) is the output score for class k. The class with the highest probability was selected as the final prediction.The same four-class structure was maintained for all seven architectures and for all three anatomical planes. Therefore, differences in model performance were evaluated under the same classification task rather than using different output configurations for different models.
+
+\section{Transfer Learning Strategy}\label{transfer-learning-strategy}
+
+All seven models were initialized using pretrained weights rather than being trained completely from random initialization. Transfer learning was used because the plane-specific MRI subsets were much smaller than the large image datasets normally required to train deep networks from the beginning. Features learned from a large source dataset can provide a useful starting point and can later be adapted to a new target task \cite{ref60}. For the CNN architectures, pretrained ImageNet weights were loaded before training. The original classification layer was removed and replaced with the four-class classifier described in Section~\ref{model-adaptation-for-four-class-classification}. During the first training stage, the pretrained backbone was kept frozen and only the newly added classification layers were trained. This allowed the new classifier to learn the brain tumor classes without immediately changing the pretrained feature extractor. The same general transfer-learning principle was used for the Vision Transformer through its pretrained checkpoint. Instead of learning image representations from the beginning, the model started from previously learned weights and was then adapted to the brain MRI classification task. Transfer learning was applied independently for each anatomical plane. Therefore, a separate model instance was trained for axial, coronal, and sagittal images. With seven architectures and three anatomical planes, the complete experimental design contained
+\begin{equation}
+\label{eq:method-03}
+7\text{~models} \times 3\text{~planes} = 21\text{~plane-model~experiments}.
+\end{equation}This experimental structure is shown in Figure~\ref{fig:5-1} within the proposed methodology.
+
+\section{Fine-Tuning Strategy}\label{fine-tuning-strategy}
+
+After the initial transfer-learning stage, fine-tuning was used to adapt the pretrained representations more closely to the brain MRI images. Fine-tuning allows selected pretrained parameters to change using the target dataset rather than keeping the complete feature extractor fixed. The effectiveness of transferred features can depend on the source model and the target task, making careful adaptation important when pretrained networks are applied to a new image domain \cite{ref61}. For the CNN models, partial fine-tuning was used. Selected deeper layers of the pretrained backbone were made trainable, while earlier layers remained frozen. The earlier layers generally contain more general visual information, whereas deeper layers are more closely related to the original classification task. Updating the deeper layers therefore allowed the networks to learn MRI-specific patterns while preserving useful lower-level pretrained features. Batch Normalization layers were kept frozen during CNN fine-tuning to preserve their pretrained statistical behavior. A smaller learning rate was also used during fine-tuning than during the initial classifier-training stage. This reduced the size of the weight updates and helped prevent useful pretrained features from changing too quickly. For most CNN architectures, the classification head was first trained using a learning rate of \(1 \times 10^{-3}\), followed by fine-tuning with a learning rate of \(5 \times 10^{-6}\). ResNet50 used a fine-tuning learning rate of \(1 \times 10^{-5}\). The CNN models were generally trained for 25 epochs during the initial stage and up to 30 additional epochs during fine-tuning. The Vision Transformer followed its own fine-tuning configuration and was trained directly using the pretrained transformer weights. This two-stage strategy provided a balance between preserving previously learned image features and adapting the models to the four brain tumor classes and their plane-specific MRI characteristics.
+
+\section{CNN Training Framework}\label{cnn-training-framework}
+
+The six CNN architectures---VGG16, ResNet50, DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3---were implemented using TensorFlow and Keras. TensorFlow provides the computational framework for building, training, and optimizing large neural-network models \cite{ref62}. The CNN training process followed two main stages. In the first stage, the pretrained convolutional backbone was frozen and only the newly added classification head was trained. This stage allowed the output layers to learn the four brain tumor categories while preserving the pretrained feature representations. In the second stage, selected deeper layers of the backbone were unfrozen and fine-tuned using a smaller learning rate. A batch size of 32 was used for the CNN models. ResNet50 used the Adam optimizer, while VGG16, DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used AdamW in the implemented training pipelines. Sparse categorical cross-entropy was used as the classification loss for the CNN models. Training and validation performance were monitored during both stages to observe how well the models adapted to the MRI data. The same general CNN training framework was applied independently to the axial, coronal, and sagittal datasets. As illustrated in Figure~\ref{fig:5-4}, each plane-specific dataset passed through preprocessing and augmentation before entering the pretrained CNN. The classification head was trained first, followed by partial fine-tuning of the deeper network layers. The final trained model was then evaluated using the corresponding plane-specific test set.
+
+\begin{figure}[htbp]
+\centering
+
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=7.23838in]{media/image17.jpg}}
+\caption{CNN transfer-learning and fine-tuning workflow used for plane-wise brain tumor classification.}
+\label{fig:5-4}
+\end{figure}
+
+\section{Vision Transformer Training Framework}\label{vision-transformer-training-framework}
+
+The Vision Transformer was trained using a different framework from the CNN models because its implementation was based on PyTorch and the Hugging Face ecosystem. The pretrained ViT model was loaded with its existing weights and then adapted to the four brain tumor classes. Unlike the CNN models, where only selected deeper layers were unfrozen during fine-tuning, the Vision Transformer was fully fine-tuned so that all trainable parameters could adapt to the MRI classification task. PyTorch provides the tensor computation, automatic differentiation, and GPU-based training operations required for this process \cite{ref63}. The MRI images were first resized to 224 \ensuremath{\times} 224 pixels and processed using the corresponding ViT image processor. Each image was then divided into patches internally by the model and passed through the Transformer encoder. The final classification head produced four outputs representing glioma, meningioma, pituitary tumor, and no tumor. Cross-entropy loss was used to measure the difference between the predicted class probabilities and the actual labels. A batch size of 8 was used because ViT required more GPU memory than the CNN models. AdamW was used as the optimizer with a learning rate of \(1 \times 10^{-5}\), and the model was trained for 20 epochs. The same ViT training procedure was applied independently to axial, coronal, and sagittal MRI images. Therefore, three separate ViT models were obtained, one for each anatomical plane. The complete ViT fine-tuning process is illustrated in Figure~\ref{fig:5-5}. The workflow begins with plane-specific MRI images, followed by image resizing and normalization, patch-based input preparation, loading of the pretrained ViT model, full fine-tuning, four-class prediction, and plane-specific evaluation.
+
+\begin{figure}[htbp]
+\centering
+
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=7.11178in]{media/image18.jpg}}
+\caption{Vision Transformer fine-tuning workflow for plane-wise brain tumor classification.}
+\label{fig:5-5}
+\end{figure}
+
+\section{Experimental Environment}\label{experimental-environment}
+
+All experiments were performed using Google Colab with NVIDIA GPU acceleration. The cloud-based GPU environment provided the computational resources required to train the seven deep-learning architectures separately on the three anatomical planes. The six CNN models were implemented using TensorFlow and Keras, while the Vision Transformer was implemented using PyTorch together with the Hugging Face Transformers library. The Transformers library provides pretrained Transformer architectures and related processing tools that can be adapted to different downstream tasks \cite{ref64}. The CNN models used partial fine-tuning with Batch Normalization layers kept frozen, whereas ViT used full fine-tuning. All models started from pretrained weights rather than random initialization. Although different software frameworks were used for CNNs and ViT, the experimental structure remained the same. Each architecture was trained independently on axial, coronal, and sagittal images using the corresponding training and validation sets, while the final test sets were kept separate for evaluation. The comparison therefore focused on classification performance rather than differences in hardware speed or training time.
+
+\section{Training Configuration}\label{training-configuration}
+The training configuration was selected according to the requirements of each architecture. All CNN models used a batch size of 32, whereas ViT used a smaller batch size of 8. Different learning rates were also used because pretrained architectures do not necessarily respond in the same way to parameter updates. ResNet50 used the Adam optimizer \cite{ref65}. Adam adjusts the learning rate of individual model parameters using estimates of the first and second moments of the gradients, allowing efficient gradient-based optimization. The remaining models used AdamW \cite{ref66}. AdamW separates weight-decay regularization from the adaptive parameter update, providing a different way of controlling model weights during training. For the CNN models, the initial classification-head training generally used a learning rate of \(1 \times 10^{-3}\). ResNet50 was then fine-tuned using \(1 \times 10^{-5}\), while VGG16, DenseNet121, EfficientNetB3, MobileNetV3Large, and InceptionV3 used a smaller fine-tuning learning rate of \(5 \times 10^{-6}\). CNN training consisted of up to 25 epochs for the initial stage followed by up to 30 epochs for fine-tuning. Sparse categorical cross-entropy was used because the CNN class labels were represented as integer values. The Vision Transformer used AdamW with a learning rate of \(1 \times 10^{-5}\), a batch size of 8, and 20 training epochs. Cross-entropy loss was used in the PyTorch training pipeline. The complete model-specific configuration is summarized in Table~\ref{tab:5-3}.
+
+\begin{table}[htbp]
+\centering
+\caption{Model-specific training and fine-tuning hyperparameters}
+\label{tab:5-3}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{adjustbox}{max width=\linewidth,center}
+\begin{tabular}{@{}
+l c c c c c c c p{3.0cm}
+@{}}
+\toprule
+\textbf{Model} &
+\shortstack{\textbf{Input}\\\textbf{Size}} &
+\shortstack{\textbf{Batch}\\\textbf{Size}} &
+\shortstack{\textbf{Initial}\\\textbf{Optimizer}} &
+\shortstack{\textbf{Initial}\\\textbf{LR}} &
+\shortstack{\textbf{Fine-Tuning}\\\textbf{Optimizer}} &
+\shortstack{\textbf{Fine-Tuning}\\\textbf{LR}} &
+\textbf{Epochs} &
+\textbf{Loss Function} \\
+\midrule
+ResNet50 &
+$224 \times 224$ & 32 & Adam &
+$1 \times 10^{-3}$ & Adam &
+$1 \times 10^{-5}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+DenseNet121 &
+$224 \times 224$ & 32 & AdamW &
+$1 \times 10^{-3}$ & AdamW &
+$5 \times 10^{-6}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+EfficientNetB3 &
+$300 \times 300$ & 32 & AdamW &
+$1 \times 10^{-3}$ & AdamW &
+$5 \times 10^{-6}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+MobileNetV3Large &
+$224 \times 224$ & 32 & AdamW &
+$1 \times 10^{-3}$ & AdamW &
+$5 \times 10^{-6}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+InceptionV3 &
+$299 \times 299$ & 32 & AdamW &
+$1 \times 10^{-3}$ & AdamW &
+$5 \times 10^{-6}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+VGG16 &
+$224 \times 224$ & 32 & AdamW &
+$1 \times 10^{-3}$ & AdamW &
+$5 \times 10^{-6}$ & 25 + 30 &
+Sparse categorical cross-entropy \\
+\addlinespace[2pt]
+Vision Transformer &
+$224 \times 224$ & 8 & AdamW &
+$1 \times 10^{-5}$ & AdamW &
+$1 \times 10^{-5}$ & 20 &
+Cross-entropy \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+Table~\ref{tab:5-3} shows that the CNN models followed a two-stage training strategy, while ViT was fully fine-tuned using a single lower learning rate. These model-specific settings were kept the same when the corresponding architecture was trained on the axial, coronal, and sagittal datasets.
+
+\section{Evaluation Metrics}
+
+A single performance measure is not sufficient to describe the behavior of a multiclass medical-image classifier. For this reason, the models were evaluated using accuracy, precision, recall, specificity, F1-score, ROC-AUC, and confusion matrices. These measures describe different aspects of classification performance and are especially important in this study because the class distribution is not identical across the axial, coronal, and sagittal datasets. Using several complementary metrics makes it possible to evaluate not only the overall number of correct predictions but also false-positive and false-negative errors for individual tumor classes \cite{ref67}. For a particular class, the four basic outcomes are True Positive (TP), True Negative (TN), False Positive (FP), and False Negative (FN). In the four-class problem, these quantities can be calculated using a one-versus-rest interpretation, where one class is considered positive and the remaining three classes are considered negative.
+
+\subsection{Accuracy}\label{accuracy}
+Accuracy represents the proportion of all samples that are classified correctly. It is defined as
+\begin{equation}
+\label{eq:method-04}
+\mathrm{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+
+Accuracy provides a direct measure of the overall classification performance of a model. It is useful for comparing the general performance of the seven architectures across the three anatomical planes. However, accuracy alone can be misleading when class distributions are unequal. Therefore, it is interpreted together with the other metrics in this study.
+
+\subsection{Precision}\label{precision}
+
+Precision measures the reliability of positive predictions for a particular class. It is defined as
+\begin{equation}
+\label{eq:method-05}
+\mathrm{Precision} = \frac{TP}{TP + FP}
+\end{equation}
+
+A high precision value indicates that when the model predicts a specific tumor class, the prediction is usually correct. Precision is important in brain tumor classification because false-positive predictions can cause one tumor category to be incorrectly identified as another category or can cause a no-tumor image to be incorrectly classified as a tumor.
+
+\subsection{Recall}\label{recall}
+
+Recall, also known as sensitivity, measures the proportion of actual positive samples that are correctly detected. It is expressed as
+\begin{equation}
+\label{eq:method-06}
+\mathrm{Recall} = \frac{TP}{TP + FN}
+\end{equation}
+
+Recall is important because it shows whether the model is able to identify the available samples of a particular tumor class. A low recall indicates that many true samples from that class are being missed. This is particularly relevant when evaluating classes with a small number of images in a particular anatomical plane.
+
+\subsection{Specificity}\label{specificity}
+
+Specificity measures the ability of the model to correctly reject samples that do not belong to a particular class. It is calculated as
+\begin{equation}
+\label{eq:method-07}
+\mathrm{Specificity} = \frac{TN}{TN + FP}
+\end{equation}
+
+Specificity complements recall. While recall evaluates how well positive samples are detected, specificity evaluates how well negative samples are rejected. This is useful in multiclass brain tumor classification because a model should not only recognize the correct tumor category but should also avoid incorrectly assigning other MRI images to that category.
+
+\subsection{F1-Score}\label{f1-score}
+
+The F1-score is the harmonic mean of precision and recall and is defined as
+\begin{equation}
+\label{eq:method-08}
+\mathrm{F1\text{-}score} = 2\left( \frac{\mathrm{Precision} \times \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}} \right)
+\end{equation}
+
+The F1-score is useful when both false-positive and false-negative errors are important. In the present study, it provides a more balanced view of classification quality than accuracy alone, particularly for the coronal and sagittal datasets where some classes contain substantially fewer samples.
+
+\subsection{ROC-AUC}\label{roc-auc}
+
+The Receiver Operating Characteristic (ROC) curve evaluates the relationship between the True Positive Rate and False Positive Rate across different decision thresholds. The True Positive Rate is equivalent to recall:
+\begin{equation}
+\label{eq:method-09}
+\mathrm{TPR} = \frac{TP}{TP + FN}
+\end{equation}
+
+The False Positive Rate is defined as
+\begin{equation}
+\label{eq:method-10}
+\mathrm{FPR} = \frac{FP}{FP + TN} = 1 - \mathrm{Specificity}
+\end{equation}
+
+The Area Under the ROC Curve (AUC) can be represented as
+\begin{equation}
+\label{eq:method-11}
+\mathrm{AUC} = \int_{0}^{1}{\mathrm{TPR}}(\mathrm{FPR})\text{\,}d(\mathrm{FPR})
+\end{equation}
+
+ROC-AUC was included because it evaluates discriminative ability over a range of classification thresholds rather than at only one final decision point. A value closer to 1 indicates stronger separation between a target class and the remaining classes. This provides additional information that is not available from accuracy alone.
+
+\section{Confusion Matrix Analysis}
+
+A confusion matrix was used to examine the detailed class-wise behavior of each model. Unlike a single numerical score, a confusion matrix shows both correct predictions and the specific types of classification errors made by the model.
+
+For a classification problem with \(K\)classes, the confusion matrix can be represented as
+\begin{equation}
+\label{eq:method-12}
+C = \begin{bmatrix}
+C_{11} & C_{12} & \cdots & C_{1K} \\
+C_{21} & C_{22} & \cdots & C_{2K} \\
+ \vdots \phantom{\ } & \vdots \phantom{\ } & \ddots & \vdots \phantom{\ } \\
+C_{K1} & C_{K2} & \cdots & C_{KK}
+\end{bmatrix}
+\end{equation}
+
+where \(C_{ij}\)represents the number of samples whose true class is \(i\)but which are predicted as class \(j\). For this study, \(K = 4\), corresponding to glioma, meningioma, pituitary tumor, and no tumor. Values on the main diagonal,
+
+\begin{equation}
+\label{eq:method-13}
+C_{11},C_{22},C_{33},C_{44},
+\end{equation}
+
+represent correct classifications, while off-diagonal values represent misclassifications between classes. The confusion matrix is particularly important in this research because the anatomical-plane datasets have unequal class distributions. A model may achieve high overall accuracy while still performing poorly for a smaller class. For example, a high number of correct predictions from a large class can increase total accuracy even if another class is frequently misclassified. The confusion matrix makes these errors directly visible. Separate confusion matrices were therefore generated for every architecture and anatomical plane. This made it possible to examine whether particular tumor classes were repeatedly confused with one another and whether these error patterns changed between axial, coronal, and sagittal images. The confusion matrices were also used together with precision, recall, specificity, and F1-score to provide a more complete interpretation of model performance.
+
+\section{Explainability Framework}\label{explainability-framework}
+
+Quantitative evaluation determines how accurately a model performs, but it does not show which parts of an MRI image influenced the prediction. This is an important limitation in medical-image classification because a model can produce a correct prediction for an incorrect reason. For example, a network may learn image borders, acquisition artifacts, or other irrelevant visual patterns instead of tumor-related regions. An explainability framework was therefore included to examine the spatial information used by the trained models. Different techniques were selected for CNNs and the Vision Transformer because the two architecture families represent image information differently. Grad-CAM was used for CNN models because it can relate class predictions to spatial convolutional feature maps. Attention Rollout was used for ViT because transformer models represent images as patch sequences and learn relationships through self-attention. Figure~\ref{fig:5-6} presents the explainability pipeline used in this research. The original MRI image is first passed through the trained model to obtain a predicted class. The corresponding explanation method is then applied to generate a spatial importance map. Finally, the explanation map is compared with or overlaid on the original MRI image to examine whether the model mainly responds to tumor-related and anatomically meaningful regions.
+
+\begin{figure}[htbp]
+\centering
+
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=7in]{media/image19.jpg}}
+\caption{Grad-CAM and Attention Rollout explainability pipeline for CNN and Vision Transformer predictions.}
+\label{fig:5-6}
+\end{figure}
+
+The explainability analysis serves two main purposes in this study. First, it provides qualitative evidence about whether the classification models focus on relevant regions of the MRI image. Second, it enables a comparison between the local feature-learning behavior of CNNs and the patch-based attention behavior of ViT across axial, coronal, and sagittal orientations. The explanation maps are used as supportive evidence and are not treated as proof of clinical correctness.
+
+\subsection{Grad-CAM for CNNs}
+
+Gradient-weighted Class Activation Mapping (Grad-CAM) was used to visualize the spatial regions that contributed to CNN predictions. Grad-CAM combines the feature maps from a convolutional layer with gradients associated with a selected class prediction \cite{ref24}. Let \(A^{k}\)denote the \(k\)-th feature map of a selected convolutional layer and \(y^{c}\)denote the score for class \(c\). The importance weight of feature map \(k\)for class \(c\)is calculated as
+\begin{equation}
+\label{eq:method-14}
+\alpha_{k}^{c} = \frac{1}{Z}\sum_{i}^{}{\sum_{j}^{}\frac{\partial y^{c}}{\partial A_{ij}^{k}}}
+\end{equation}
+
+where \(Z\)is the total number of spatial locations in the feature map. The class-specific Grad-CAM map is then obtained as
+\begin{equation}
+\label{eq:method-15}
+L_{Grad\text{-}CAM}^{c} = \operatorname{ReLU}\left( \sum_{k}^{}\alpha_{k}^{c}A^{k} \right)
+\end{equation}
+
+The ReLU operation keeps the features that have a positive influence on the selected class. The resulting heatmap can be resized to the dimensions of the original MRI image and overlaid on it. Grad-CAM was selected because CNN predictions are based on spatial feature maps, and the method provides a direct way to examine which image regions contribute positively to a particular class prediction. In this study, it was used to determine whether the CNN models concentrated on tumor-related areas and whether their spatial focus changed across the three anatomical planes.
+
+\subsection{Attention Rollout for ViT}
+
+The Vision Transformer represents an MRI image as a sequence of patches and uses self-attention to exchange information among these patches. Therefore, convolution-based explanation methods such as Grad-CAM are not directly equivalent to the internal representation used by ViT. Attention Rollout combines attention information across successive Transformer layers to estimate how information from the input patches contributes to the final representation. Rather than interpreting the attention matrix of only one layer, the method follows attention through multiple layers and includes the effect of residual connections. For an attention matrix \(A^{(l)}\)at Transformer layer \(l\), residual information can be included as
+\begin{equation}
+\label{eq:method-16}
+{\widetilde{A}}^{(l)} = \frac{A^{(l)} + I}{\sum_{j}^{}\left( A^{(l)} + I \right)_{ij}}
+\end{equation}
+
+where \(I\)represents the identity matrix and the denominator normalizes the attention values. The joint attention across \(L\)Transformer layers can then be represented as
+\begin{equation}
+\label{eq:method-17}
+A_{rollout} = {\widetilde{A}}^{(L)}{\widetilde{A}}^{(L - 1)}\cdots{\widetilde{A}}^{(1)}
+\end{equation}
+
+The attention associated with the classification token can then be mapped back to the corresponding image patches to obtain a spatial attention representation. An attention-based explanation was selected for ViT because the model does not build spatial representations through convolutional feature maps. Instead, its predictions depend on relationships between image patches formed through self-attention. Examining the propagated attention provides a way to study which regions of the MRI image contribute more strongly to the final representation. Transformer interpretability methods have also shown that explanation should consider information propagation across layers rather than relying only on raw attention values from a single layer \cite{ref25,ref68}. In this study, Attention Rollout was applied separately to axial, coronal, and sagittal ViT predictions. The resulting attention maps were compared with the CNN Grad-CAM maps to investigate whether the two architecture families focused on similar tumor-related regions or used different spatial information across anatomical orientations.
+

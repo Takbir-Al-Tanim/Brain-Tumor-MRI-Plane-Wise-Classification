@@ -1,0 +1,276 @@
+
+\chapter{Dataset and Anatomical Plane Organization}\label{dataset-reconciliation-chapter}
+\label{chapter-4-dataset-and-anatomical-plane-organization}
+This chapter describes the MRI dataset used for brain tumor classification and explains the original sources from which the images were collected. The dataset contains images belonging to glioma, meningioma, pituitary tumor, and no-tumor classes. Since the images were collected from more than one public source, understanding their origin is important before describing the later data preparation and anatomical plane organization. The chapter therefore first introduces the combined Brain Tumor MRI Dataset and then describes the Figshare, SARTAJ, and Br35H sources individually.
+\section{Brain Tumor MRI Dataset}
+\label{brain-tumor-mri-dataset}
+The Brain Tumor MRI Dataset is a publicly available collection prepared for multiclass brain tumor classification. A file count of the extracted source archive confirmed 7,200 human brain MRI images divided into four classes: glioma, meningioma, pituitary tumor, and no tumor. The dataset is organized into training and testing folders. Each class contains 1,400 training images and 400 testing images, giving 5,600 training images and 1,600 testing images in total. This balanced organization provides the same number of images for each class in the verified source archive. The dataset was created by combining images from three public sources: the Figshare brain tumor dataset, the SARTAJ Brain Tumor Classification MRI dataset, and the Br35H brain tumor detection dataset. During preparation of the combined collection, duplicate images were removed and overlap between the training and testing sets was eliminated to reduce the possibility of data leakage. The dataset description also reports that inconsistencies were identified in the glioma images obtained from the SARTAJ source. Those images were therefore removed and replaced with verified glioma images from Figshare. The no-tumor images were obtained from the Br35H dataset \cite{ref53}. The original MRI images have varying dimensions. Preprocessing, including resizing, intensity normalization, and removal of unnecessary margins, can produce consistent model inputs while retaining the four original class labels. Table~\ref{tab:4-1} presents the original class-wise training and testing distribution.
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.12\textwidth}
+  >{\centering\arraybackslash}p{0.13\textwidth}
+  >{\centering\arraybackslash}p{0.19\textwidth}
+  >{\centering\arraybackslash}p{0.15\textwidth}
+  >{\centering\arraybackslash}p{0.16\textwidth}
+  >{\centering\arraybackslash}p{0.11\textwidth}@{}}
+\caption{Distribution of brain MRI images in the original dataset.}
+\label{tab:4-1}\\
+\toprule
+\textbf{Split} &
+\textbf{Glioma} &
+\textbf{Meningioma} &
+\textbf{Pituitary} &
+\textbf{No Tumor} &
+\textbf{Total} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Split} &
+\textbf{Glioma} &
+\textbf{Meningioma} &
+\textbf{Pituitary} &
+\textbf{No Tumor} &
+\textbf{Total} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Training & 1,400 & 1,400 & 1,400 & 1,400 & 5,600 \\
+\addlinespace[3pt]
+Testing & 400 & 400 & 400 & 400 & 1,600 \\
+\midrule
+\textbf{Total} & \textbf{1,800} & \textbf{1,800} & \textbf{1,800} & \textbf{1,800} & \textbf{7,200} \\
+\end{longtable}
+\endgroup
+\section{Original Data Sources}
+\label{original-data-sources}
+The combined Brain Tumor MRI Dataset was not collected from a single source. Instead, MRI images from the Figshare brain tumor dataset, SARTAJ, and Br35H were brought together to create the four-class classification dataset. These sources differ in their original purpose and class organization. Figshare mainly provides contrast-enhanced tumor MRI images, SARTAJ provides an MRI classification collection organized into tumor and no-tumor categories, and Br35H provides tumor and non-tumor MRI images. Their main characteristics and their roles in the combined dataset are summarized in Table~\ref{tab:4-1-duplicate2}.
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.14\textwidth}
+  >{\raggedright\arraybackslash}p{0.37\textwidth}
+  >{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\caption{Brain Tumor MRI Dataset sources and class descriptions}
+\label{tab:4-1-duplicate2}\\
+\toprule
+\textbf{Source} &
+\textbf{Original Dataset Characteristics} &
+\textbf{Relevant Classes / Contribution to the Combined Dataset} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Source} &
+\textbf{Original Dataset Characteristics} &
+\textbf{Relevant Classes / Contribution to the Combined Dataset} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Figshare \cite{ref54} &
+3,064 T1-weighted contrast-enhanced brain MRI images containing three types of brain tumor &
+Provides tumor MRI images and was used to provide verified glioma images in the combined dataset \\
+\addlinespace[3pt]
+SARTAJ \cite{ref55} &
+Brain MRI classification dataset organized into training and testing folders with multiple tumor-related classes &
+Used as one of the main tumor-classification image sources; inconsistent glioma images were excluded during preparation of the combined dataset \\
+\addlinespace[3pt]
+Br35H \cite{ref49} &
+Brain MRI detection dataset containing tumorous and non-tumorous images; the original no folder contains 1,500 non-tumor images &
+Used as the source of no-tumor MRI images in the combined dataset \\
+\end{longtable}
+\endgroup
+\subsection{Figshare Brain Tumor Dataset}
+\label{figshare}
+The Figshare brain tumor dataset was published by Jun Cheng and contains 3,064 T1-weighted contrast-enhanced MRI images. The images represent three types of brain tumor and were made publicly available for brain tumor analysis and classification research. The dataset is distributed through Figshare together with supporting files and information describing the image collection Figshare is an important source for the combined Brain Tumor MRI Dataset because it provides labeled tumor MRI images. During preparation of the combined dataset, problems were observed in the glioma images obtained from the SARTAJ source. To improve the reliability of the glioma class, those images were removed and replaced with verified glioma images obtained from Figshare. In this way, Figshare contributed to the tumor categories while also improving the consistency of the final glioma class \cite{ref54}.
+\subsection{SARTAJ}
+\label{sartaj}
+The SARTAJ Brain Tumor Classification MRI dataset was developed for automated brain tumor classification using MRI images. It is organized into separate training and testing directories, with images stored according to their corresponding classes. The dataset was created to support the development of deep-learning methods such as CNNs and transfer-learning models for brain tumor recognition SARTAJ served as one of the original sources used in the combined Brain Tumor MRI Dataset. However, the preparation of the combined dataset identified inconsistencies in the glioma portion of the SARTAJ collection. For this reason, those glioma images were not retained in the final curated version and were replaced with images obtained from Figshare. This step was carried out to maintain more reliable class labels in the final dataset. \cite{ref55}.
+\subsection{Br35H}
+\label{br35h}
+The Br35H dataset, published by Ahmed Hamada, was originally created for brain tumor detection. Its main classification structure separates MRI images into tumorous and non-tumorous groups. The dataset description reports 1,500 images in the yes category and 1,500 images in the no category, together with an additional prediction folder For the combined Brain Tumor MRI Dataset, Br35H was mainly used to provide the no-tumor class. This source was therefore different from Figshare and SARTAJ, which primarily contributed images used for tumor classification. Including non-tumor MRI images from Br35H made it possible to construct a four-class dataset containing glioma, meningioma, pituitary tumor, and no tumor \cite{ref49}.
+\section{Brain Tumor Classes}
+\label{brain-tumor-classes}
+The dataset used in this research contains four classes: glioma, meningioma, pituitary tumor, and no tumor. These classes represent three commonly studied brain tumor categories together with MRI images without a visible tumor. Glioma, meningioma, and pituitary tumors can differ in their origin, location, and appearance on MRI images, making multiclass classification more challenging than simply separating tumor and non-tumor images. Previous research has also used these tumor categories for MRI-based brain tumor classification \cite{ref56}. Figure~\ref{fig:4-1} summarizes the overall process through which images from the original dataset sources were collected, cleaned, organized, and prepared into the four-class structure used in this research. Representative MRI images from the four target classes are shown in Figure~\ref{fig:4-2}. The examples illustrate the visual variation that exists both between different tumor categories and within the same class.
+\begin{figure}[htbp]
+\centering
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=5.38611in]{media/image13.jpg}}
+\caption{Representative MRI images from the four brain tumor classification classes.}
+\label{fig:4-1}
+\end{figure}
+\subsection{Glioma Class}
+\label{glioma-class}
+Glioma is a tumor that develops from glial cells, which support and protect nerve cells in the brain. Gliomas can occur in different regions of the brain and may vary considerably in size, shape, and appearance. In MRI images, this variation can make glioma classification difficult because the tumor may not always have a regular boundary or uniform visual pattern. For deep-learning classification, the glioma class is important because the model needs to learn features that distinguish it from other tumor categories. These features may include differences in texture, intensity, shape, and surrounding brain structures. In the dataset used in this research, glioma images form one of the four target classes evaluated separately across the anatomical planes.
+\subsection{Meningioma Class}
+\label{meningioma-class}
+Meningioma develops from the meninges, which are the protective membranes surrounding the brain and spinal cord. Because of its origin, a meningioma is commonly found near the outer regions of the brain rather than developing directly from brain tissue. Its position and visual appearance can therefore differ from those of glioma and pituitary tumors. In MRI classification, the model must learn the visual characteristics that separate meningioma from the other classes. Differences in location, boundary, shape, and image intensity can contribute to this distinction. The visibility of these characteristics may also change depending on whether the MRI image is viewed in the axial, coronal, or sagittal plane.
+\subsection{Pituitary Tumor Class}
+\label{pituitary-tumor-class}
+Pituitary tumors develop in the pituitary gland, which is located near the base of the brain. Because the pituitary gland occupies a specific anatomical region, pituitary tumors often appear in a more localized area compared with tumors that can develop across wider regions of the brain. This location can provide useful information for image classification. However, the appearance of the tumor and surrounding structures can change with anatomical orientation. A deep-learning model must therefore learn both the local tumor features and the surrounding structural information that help distinguish pituitary tumors from glioma, meningioma, and no-tumor images.
+\subsection{No Tumor Class}
+\label{no-tumor-class}
+The no-tumor class contains MRI images in which no brain tumor is present. This class is necessary because a classification model should not only distinguish among different tumor types but should also recognize images without a tumor. Compared with the three tumor classes, no-tumor images do not contain the abnormal mass associated with glioma, meningioma, or pituitary tumors. The model must therefore learn normal brain-image characteristics while avoiding incorrect predictions caused by normal anatomical structures, intensity variations, or differences in image orientation. Including this class creates a four-class classification problem and allows the system to distinguish tumor-free MRI images from the three tumor categories.
+\section{Dataset Cleaning and Duplicate Removal}
+\label{dataset-cleaning-and-duplicate-removal}
+Before organizing the MRI images by anatomical plane, the dataset was checked to improve data quality and reduce the possibility of data leakage. Images collected from multiple public sources can contain duplicate or repeated files. If the same or nearly identical image appears in both the training and testing sets, the model may perform well simply because it has already seen very similar information during training. This can produce an unrealistically high evaluation result and may not represent the true ability of the model to classify unseen MRI images. Data leakage caused by overlap between training and evaluation data is therefore an important concern in machine-learning experiments \cite{ref57}. Duplicate images were removed before the final dataset organization. The images were also checked so that the same image was not shared between the training, validation, and testing sets. Class labels were reviewed during this stage, and unsuitable or inconsistent images were excluded where necessary. After cleaning, the remaining MRI images were used for anatomical plane identification and subsequent dataset organization. This step helped create a more reliable dataset for comparing the deep-learning models under the same experimental conditions.
+\section{Anatomical MRI Plane Organization}
+\label{anatomical-mri-plane-organization}
+The anatomical meaning and importance of axial, coronal, and sagittal MRI orientations were introduced in Section~\ref{importance-of-anatomical-mri-orientation}. In this chapter, the focus is on how these orientations were used to organize the cleaned brain MRI dataset for plane-wise classification. After dataset cleaning and duplicate removal, the MRI images were separated into three groups according to their anatomical orientation: axial, coronal, and sagittal. This organization was necessary because the main purpose of the study is to evaluate the same brain tumor classification problem separately for each anatomical plane. Instead of combining images from different orientations into a single dataset, each plane was treated as an independent image group. The four target classes glioma, meningioma, pituitary tumor, and no tumor---were maintained within each anatomical plane. As a result, the final dataset structure contained axial, coronal, and sagittal groups, with each group further divided according to the four classification labels. This organization allowed the same deep-learning architectures to be trained and evaluated separately on each orientation. Representative MRI images from the four classes across the three anatomical planes are shown in Figure~\ref{fig:4-2}. The figure illustrates how the dataset was organized for plane-wise analysis rather than repeating the anatomical definitions already discussed in Chapter 1.
+\begin{figure}[htbp]
+\centering
+\adjustbox{max width=\linewidth,max totalheight=.66\textheight}{\includegraphics[width=5.27401in]{media/image14.jpg}}
+\caption{Representative glioma, meningioma, pituitary, and no-tumor images across axial, coronal, and sagittal planes.}
+\label{fig:4-2}
+\end{figure}
+\subsection{Axial Plane}
+\label{axial-plane}
+All MRI images identified as axial were grouped into the axial subset while preserving their original class labels. This subset therefore contains axial images of glioma, meningioma, pituitary tumor, and no tumor. The axial group was later divided into training, validation, and testing sets and used independently for model development and evaluation.
+\subsection{Coronal Plane}
+\label{coronal-plane}
+MRI images identified as coronal were placed in a separate coronal subset. The same four class labels were maintained so that the classification task remained consistent with the axial dataset. Keeping coronal images separate made it possible to evaluate model performance specifically on this orientation without mixing it with images from the other planes.
+\subsection{Sagittal Plane}
+\label{sagittal-plane}
+MRI images identified as sagittal were organized into the sagittal subset using the same four-class structure. This subset was also prepared independently for training, validation, and testing. The separate organization of sagittal images allowed their classification results to be compared directly with those obtained from the axial and coronal groups.
+\section{Manual Plane-Wise Organization}
+\label{manual-plane-wise-organization}
+After dataset cleaning, the MRI images were organized according to their anatomical orientation using a combination of manual inspection and model-assisted classification. At the beginning, 100 MRI images were manually selected from each anatomical plane, giving separate reference groups for axial, coronal, and sagittal images. These manually identified images were then used to train a DenseNet model to recognize the three anatomical orientations. The trained DenseNet model was applied to the remaining MRI images to separate them into axial, coronal, and sagittal groups. The model-generated organization was not accepted directly as the final dataset. After the automatic plane classification, all images were manually rechecked to verify that they had been placed in the correct anatomical group. Images that were incorrectly classified by the DenseNet model were identified during this inspection and manually moved to the appropriate axial, coronal, or sagittal folder. Throughout this process, the original brain tumor class labels glioma, meningioma, pituitary tumor, and no tumor were preserved. Therefore, each anatomical plane finally contained separate folders for the four target classes. This two-stage process, consisting of DenseNet-assisted plane separation followed by complete manual verification, was used to improve the reliability of the anatomical organization. The final axial, coronal, and sagittal groups were then treated as independent datasets so that the same deep-learning architectures could be trained and evaluated separately for each anatomical orientation.
+\section{Prevention of Data Leakage}
+\label{prevention-of-data-leakage}
+Data leakage can occur when information from the evaluation data becomes available to the model during training. One common example is when identical or highly similar images appear in both the training and testing sets. In such a situation, the reported performance may become unrealistically high because the model is evaluated on information that is already familiar to it \cite{ref57}. To reduce this risk, duplicate images were removed before the final dataset was prepared. The training, validation, and testing partitions were kept separate so that the final test images were not used for model training or validation. Plane organization was also completed before the final experiments so that images belonging to different orientations were not mixed within a plane-specific experiment. The available public dataset does not provide reliable patient-level identifiers for every image. Therefore, although duplicate-image overlap was controlled, a complete patient-level separation could not be confirmed. The leakage prevention described here refers specifically to the controls that could be applied to the available image data.
+\section{Plane-Wise and Class-Wise Data Distribution}
+\label{plane-wise-and-class-wise-data-distribution}
+The extracted source archive contains 7,200 MRI images. In the recorded test-set distribution, the axial subset was the largest, while the coronal and sagittal subsets contained fewer test images. The class composition of the test set was also not the same across the three orientations. Since the final model performance is measured using the test partitions, Table~\ref{tab:4-2} presents the class-wise distribution of the test images for each anatomical plane. The axial test set contains substantial numbers of images from all four classes. In contrast, the no-tumor class contains only one image in the coronal test set and three images in the sagittal test set. This difference is important when class-wise results are interpreted.
+\begingroup
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.19\textwidth}
+  >{\centering\arraybackslash}p{0.12\textwidth}
+  >{\centering\arraybackslash}p{0.19\textwidth}
+  >{\centering\arraybackslash}p{0.15\textwidth}
+  >{\centering\arraybackslash}p{0.16\textwidth}
+  >{\centering\arraybackslash}p{0.09\textwidth}@{}}
+\caption{Plane-wise and class-wise distribution of the final test set}
+\label{tab:4-2}\\
+\toprule
+\textbf{Anatomical Plane} &
+\textbf{Glioma} &
+\textbf{Meningioma} &
+\textbf{Pituitary} &
+\textbf{No Tumor} &
+\textbf{Total} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Anatomical Plane} &
+\textbf{Glioma} &
+\textbf{Meningioma} &
+\textbf{Pituitary} &
+\textbf{No Tumor} &
+\textbf{Total} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Axial & 176 & 186 & 127 & 396 & 885 \\
+\addlinespace[3pt]
+Coronal & 109 & 105 & 112 & 1 & 327 \\
+\addlinespace[3pt]
+Sagittal & 115 & 109 & 161 & 3 & 388 \\
+\addlinespace[3pt]
+Total & 400 & 400 & 400 & 400 & 1,600 \\
+\end{longtable}
+\endgroup
+An important feature of Table~\ref{tab:4-2} is that the complete test set remains balanced across the four classes, with 400 images from each class. However, this balance does not remain within each individual anatomical plane. The distribution therefore needs to be considered at both the overall and plane-specific levels when evaluating classification performance.
+\section{Training, Validation, and Testing Split}
+\label{training-validation-and-testing-split}
+The extracted source archive contains 5,600 images in its original training folder and 1,600 images in its testing folder, representing 77.78\% and 22.22\% of the 7,200 source images, respectively. The training partition was used to update the model parameters, the validation partition to monitor model performance during development, and the testing partition for final evaluation. Table~\ref{tab:4-3} presents the verified source-folder distribution. The exact separate training and validation counts after plane organization are not established by the source-folder count. The three anatomical planes followed the same experimental structure, but each model was trained and evaluated independently for a particular plane. For example, an axial model was trained using only axial training images and evaluated using the corresponding axial test images. The same procedure was followed for the coronal and sagittal datasets. This separation prevented images from different anatomical orientations from being mixed within the same plane-specific experiment.
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.30\textwidth}
+  >{\centering\arraybackslash}p{0.15\textwidth}
+  >{\centering\arraybackslash}p{0.15\textwidth}
+  >{\raggedright\arraybackslash}p{\dimexpr0.40\textwidth-6\tabcolsep\relax}@{}}
+\caption{Verified source dataset distribution and partition roles}
+\label{tab:4-3}\\
+\toprule
+\textbf{Source Folder} & \textbf{Images} & \textbf{Share} & \textbf{Role} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Source Folder} & \textbf{Images} & \textbf{Share} & \textbf{Role} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Training & 5,600 & 77.78\% & Source pool for training and validation \\
+\addlinespace[3pt]
+Testing & 1,600 & 22.22\% & Held-out evaluation pool \\
+\midrule
+\textbf{Total} & \textbf{7,200} & \textbf{100\%} & All source images \\
+\end{longtable}
+\endgroup
+The extracted archive was counted in Google Colab. Earlier experimental records, including the conference manuscript, reported 26 more training and validation entries than the verified training-folder count. The exact post-organization split requires a recount of the plane-specific folders or experiment manifests. The recorded test distribution in Table~\ref{tab:4-2} is retained because it matches the verified overall test count and class totals.
+\section{Dataset Imbalance and Data Challenges}
+\label{dataset-imbalance-and-data-challenges}
+Although the complete dataset contains all four target classes, the distribution becomes uneven after the MRI images are separated according to anatomical orientation. This imbalance is most noticeable in the no-tumor class. The axial test set contains 396 no-tumor images, while the coronal and sagittal test sets contain only one and three no-tumor images, respectively. The recorded number of test images differs across the three planes, with the axial test subset being considerably larger than the coronal and sagittal test subsets. These plane-specific differences are summarized in Table~\ref{tab:4-4}. Class imbalance is important in deep-learning classification because classes with many samples provide more training and evaluation information than classes with only a few samples. As a result, overall accuracy may not fully represent the performance of a rare class. Precision, recall, F1-score, confusion matrices, and the number of available samples should therefore be considered together when interpreting results from an imbalanced dataset \cite{ref58}.
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\footnotesize
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{0.18\textwidth}
+  >{\centering\arraybackslash}p{0.15\textwidth}
+  >{\centering\arraybackslash}p{0.21\textwidth}
+  >{\raggedright\arraybackslash}p{\dimexpr0.46\textwidth-6\tabcolsep\relax}@{}}
+\caption{Plane-specific class imbalance and dataset characteristics}
+\label{tab:4-4}\\
+\toprule
+\textbf{Anatomical Plane} &
+\textbf{Test Images} &
+\textbf{No-Tumor Images in Test Set} &
+\textbf{Main Dataset Characteristic} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Anatomical Plane} &
+\textbf{Test Images} &
+\textbf{No-Tumor Images in Test Set} &
+\textbf{Main Dataset Characteristic} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Axial & 885 & 396 &
+Largest plane-specific test subset with substantial representation of all four test classes \\
+\addlinespace[3pt]
+Coronal & 327 & 1 &
+Severe underrepresentation of the no-tumor class in the test set \\
+\addlinespace[3pt]
+Sagittal & 388 & 3 &
+Very limited no-tumor representation despite a larger pituitary group \\
+\addlinespace[3pt]
+Overall & 1,600 & 400 &
+Overall test set is balanced by class, but strong imbalance exists within individual planes \\
+\end{longtable}
+\endgroup
+The overall test set contains 400 no-tumor images, but almost all of them belong to the axial plane. The coronal and sagittal test sets contain very few no-tumor samples. This creates an important limitation for plane-wise analysis. For example, one incorrect prediction in a class containing only one or three images can cause a very large change in the corresponding class-specific percentage. Therefore, the no-tumor results for the coronal and sagittal planes should be interpreted carefully and should not be treated in the same way as results for classes with much larger sample sizes. For this reason, the plane-wise evaluation considers several performance measures rather than relying only on overall accuracy.
